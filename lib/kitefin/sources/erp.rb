@@ -13,9 +13,13 @@ module Kitefin
 
       # What each field must look like. Dates and amounts are checked here because
       # PostgreSQL also accepts 'today' or 'NaN', which would break replay.
-      TEXT = ->(value) { value.is_a?(String) && !value.strip.empty? && !value.include?("\0") }
+      # 255 characters keeps every key within what PostgreSQL can index.
+      TEXT = lambda do |value|
+        value.is_a?(String) && value.length <= 255 && !value.strip.empty? && !value.include?("\0")
+      end
       DATE = lambda do |value|
-        value.nil? || (value.to_s.match?(/\A\d{4}-\d\d-\d\d\z/) && Date.valid_date?(*value.split('-').map(&:to_i)))
+        value.nil? || (value.to_s.match?(/\A(?!0000)\d{4}-\d\d-\d\d\z/) &&
+          Date.valid_date?(*value.split('-').map(&:to_i)))
       end
       FIELDS = {
         'event_id' => TEXT,

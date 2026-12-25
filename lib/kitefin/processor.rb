@@ -22,7 +22,8 @@ module Kitefin
     end
 
     def self.read(db, raw_id)
-      delivery = db[:raw_deliveries].first(id: raw_id)
+      # PostgreSQL would coerce '1' into an id.
+      delivery = db[:raw_deliveries].first(id: raw_id) if raw_id.is_a?(Integer)
       event = Sources::ERP.parse(delivery[:payload]) if delivery && delivery[:source] == 'erp'
       event or raise InvalidDelivery, "raw delivery #{raw_id} is not a valid ERP event"
     end
