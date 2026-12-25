@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require 'date'
-require 'json'
+require 'kitefin/schema'
 require 'kitefin/shipment_key'
 
 module Kitefin
@@ -31,22 +31,14 @@ module Kitefin
         'amount' => ->(value) { value.nil? || (value.is_a?(String) && value.match?(/\A-?\d{1,15}(\.\d{1,6})?\z/)) }
       }.freeze
 
-      # Returns the Event, or nil when the payload does not follow the format.
+      # Returns [event, nil], or [nil, reason] when the payload does not follow the format.
       def self.parse(payload)
-        data = decode(payload)
-        return unless data.is_a?(Hash) && FIELDS.all? { |name, valid| valid.call(data[name]) }
+        data, reason = Schema.read(payload, FIELDS)
+        return [nil, reason] if reason
 
-        Event.new(data['event_id'], data['version'], ShipmentKey.normalize(data['shipment_key']),
-                  data.slice('status', 'shipped_on', 'delivered_on', 'amount').transform_keys(&:to_sym))
+        [Event.new(data['event_id'], data['version'], ShipmentKey.normalize(data['shipment_key']),
+                   data.slice('status', 'shipped_on', 'delivered_on', 'amount').transform_keys(&:to_sym)), nil]
       end
-
-      def self.decode(payload)
-        text = String.new(payload, encoding: Encoding::UTF_8)
-        JSON.parse(text) if text.valid_encoding?
-      rescue JSON::ParserError
-        nil # The parser message quotes the payload, which may hold personal data.
-      end
-      private_class_method :decode
     end
   end
 end
