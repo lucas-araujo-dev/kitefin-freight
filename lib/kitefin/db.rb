@@ -16,6 +16,11 @@ module Kitefin
       Sequel.connect(url)
     end
 
+    # Shared connection, so callers can join one transaction.
+    def self.default
+      @default ||= connect
+    end
+
     def self.migrate(db, logger: Logger.new($stderr))
       logger.info('migrate start')
       Sequel::Migrator.run(db, MIGRATIONS)
