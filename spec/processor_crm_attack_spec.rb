@@ -73,5 +73,4 @@ RSpec.describe Kitefin::Processor, 'CRM, adversarial' do
     expect(db[:customers].count).to eq(1)
     expect(log.string).not_to include('secret-name')
   end
-
 end
