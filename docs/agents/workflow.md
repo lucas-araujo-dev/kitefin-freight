@@ -1,7 +1,7 @@
 ---
 framework: dedalo
 contract_version: 2
-autonomy: standard          # supervised | standard | continuous (contracts/autonomy.md)
+autonomy: continuous          # supervised | standard | continuous (contracts/autonomy.md)
 max_cards_per_run: 3        # teto de cards por execução em continuous
 max_open_prs: 3             # PRs de agente abertos ao mesmo tempo antes de a fila parar
 state_stale_minutes: 60     # estado running mais novo que isso pode ter uma sessão viva
