@@ -1,7 +1,6 @@
 ---
 scope: repo
-origin: greenfield
-review_after: '#1'
+origin: code
 criticality: alta
 criticality_reason: 'Irreversible ERP publication, customer personal data and zero false links (docs/product/reliable-shipment-state.md#rf-9, #rf-5, #rf-10)'
 updated: 2026-12-25
@@ -13,8 +12,9 @@ overrides: []
 A replayable ingestion pipeline that builds one shipment state. What matters most: no lost events,
 no duplicate effects, no out-of-order updates.
 
-> **Greenfield.** Rules derived from the PRD, ADR 0001 and team decisions; no code proves them yet.
-> Spec paths come from the planned cards. Review after #1 is merged.
+> Only R-ARQ-001, R-SEG-004, R-SEG-005, R-SEG-006, R-TST-001 and R-TST-003 have code behind them
+> (card #1). The other rules still come from the PRD, ADR 0001 and team decisions, and their spec
+> paths come from the planned cards. Add `file:line` evidence as that code is merged.
 
 ## Architecture
 
@@ -22,7 +22,7 @@ no duplicate effects, no out-of-order updates.
 - **Level:** MUST
 - **Why:** the PostgreSQL outbox covers delivery; a pipeline without a web interface needs no framework.
 - **Verification:** `git grep --untracked -nE "gem ['\"](rails|sinatra|hanami|bunny|ruby-kafka|sidekiq)['\"]" -- Gemfile` → empty.
-- **Evidence:** `docs/product/reliable-shipment-state.md § 9`, `docs/adr/0001-architecture.md § Decision`
+- **Evidence:** `docs/product/reliable-shipment-state.md § 9`, `docs/adr/0001-architecture.md § Decision`, `Gemfile:7-8`
 
 ## Data
 
@@ -144,19 +144,19 @@ no duplicate effects, no out-of-order updates.
 - **Level:** MUST
 - **Why:** logs are widely readable.
 - **Verification:** review — no log call in the diff includes customer name, contact, address, payload or secret.
-- **Evidence:** `docs/agents/observability.md § Never log`; team decision 2026-12-25
+- **Evidence:** `docs/agents/observability.md § Never log`; team decision 2026-12-25, `lib/kitefin/db.rb:20-22`
 
 ### R-SEG-005 — Read secrets only from environment variables
 - **Level:** MUST
 - **Why:** the repository is public.
 - **Verification:** review — no literal password, token or connection string with credentials in the diff.
-- **Evidence:** team decision 2026-12-25
+- **Evidence:** team decision 2026-12-25, `lib/kitefin/db.rb:12-15`, `compose.yaml:7-8`
 
 ### R-SEG-006 — Parameterize every SQL value
 - **Level:** MUST
 - **Why:** inputs come from external sources.
 - **Verification:** review — no string interpolation of values into SQL.
-- **Evidence:** team decision 2026-12-25
+- **Evidence:** team decision 2026-12-25, `spec/db_spec.rb:16-20` (identifiers in DDL, not values)
 
 ## Observability
 
@@ -172,10 +172,16 @@ no duplicate effects, no out-of-order updates.
 - **Level:** MUST
 - **Why:** one test and style toolchain.
 - **Verification:** `bundle exec rspec` and `bundle exec rubocop` (`docs/agents/validation.md`).
-- **Evidence:** `docs/adr/0001-architecture.md § Decision`
+- **Evidence:** `docs/adr/0001-architecture.md § Decision`, `Gemfile:12-13`, `spec/db_spec.rb:7`, `.rubocop.yml:1-11`
 
 ### R-TST-002 — Inject clock and randomness into time or retry logic
 - **Level:** MUST
 - **Why:** retry and jitter must be testable deterministically.
 - **Verification:** review — `Time.now`, `sleep` and `rand` are not called directly inside retry logic.
 - **Evidence:** team decision 2026-12-25
+
+### R-TST-003 — A spec that changes the schema creates and drops its own database
+- **Level:** SHOULD
+- **Why:** migrations are proven from an empty database, and the development data is not touched.
+- **Verification:** review — a spec that runs migrations or DDL does so in a database it creates and drops.
+- **Evidence:** `spec/db_spec.rb:10-22`; team decision 2026-12-25
