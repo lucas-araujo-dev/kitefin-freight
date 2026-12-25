@@ -46,7 +46,6 @@ module Kitefin
       rescue JSON::ParserError
         nil # The parser message quotes the payload, which may hold personal data.
       end
-      private_class_method :decode
     end
   end
 end
