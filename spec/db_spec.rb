@@ -2,24 +2,14 @@
 
 require 'spec_helper'
 require 'stringio'
-require 'kitefin/db'
+require 'support/throwaway_database'
 
 RSpec.describe Kitefin::DB do
-  # A throwaway database per example, so "migrates" is proven from an empty one.
-  let(:server_url) { ENV.fetch('DATABASE_URL', Kitefin::DB::DEFAULT_URL) }
-  let(:name) { "kitefin_spec_#{Process.pid}" }
-  let(:server) { Sequel.connect(server_url) }
-  let(:db) { Sequel.connect(server_url, database: name) }
+  include_context 'with a throwaway database'
+
   let(:log) { StringIO.new }
   let(:logger) { Logger.new(log) }
-
-  before { server.run("CREATE DATABASE #{name}") }
-
-  after do
-    db.disconnect
-    server.run("DROP DATABASE #{name} WITH (FORCE)")
-    server.disconnect
-  end
+  let(:latest) { Dir[File.join(Kitefin::DB::MIGRATIONS, '*.rb')].size }
 
   def snapshot
     {
@@ -41,8 +31,8 @@ RSpec.describe Kitefin::DB do
   it 'migrates an empty database and logs the outcome' do
     described_class.migrate(db, logger: logger)
 
-    expect(snapshot).to include(version: 1, extensions: include('pg_trgm'))
-    expect(log.string).to include('migrate done version=1')
+    expect(snapshot).to include(version: latest, extensions: include('pg_trgm'))
+    expect(log.string).to include("migrate done version=#{latest}")
   end
 
   it 'changes nothing when migrations run again' do
@@ -51,7 +41,7 @@ RSpec.describe Kitefin::DB do
 
     described_class.migrate(db, logger: logger)
 
-    expect(before[:version]).to eq(1)
+    expect(before[:version]).to eq(latest)
     expect(snapshot).to eq(before)
   end
 end

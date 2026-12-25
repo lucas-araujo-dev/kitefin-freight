@@ -16,6 +16,8 @@ module Kitefin
       Sequel.connect(url)
     end
 
+    def self.default; end
+
     def self.migrate(db, logger: Logger.new($stderr))
       logger.info('migrate start')
       Sequel::Migrator.run(db, MIGRATIONS)
