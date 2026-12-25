@@ -1,0 +1,37 @@
+# Ruby
+/.bundle/
+/vendor/bundle/
+*.gem
+/pkg/
+/coverage/
+.byebug_history
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Logs and temp
+*.log
+/log/*
+!/log/.keep
+/tmp/
+!/tmp/.keep
+
+# Postgres
+*.dump
+*.sql.gz
+/db/*.sqlite3
+pgdata/
+
+# Dédalo / agents local state
+.agents/state/
+.claude/state/
+.claude/settings.local.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
