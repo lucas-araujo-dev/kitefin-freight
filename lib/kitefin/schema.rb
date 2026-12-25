@@ -9,8 +9,10 @@ module Kitefin
     # fields maps each name to a predicate. Returns [data, nil] or [nil, reason].
     def self.read(payload, fields)
       data = decode(payload)
-      return [nil, 'not a JSON object'] unless data.is_a?(Hash)
+      data.is_a?(Hash) ? check(data, fields) : [nil, 'not a JSON object']
+    end
 
+    def self.check(data, fields)
       reason = violations(data, fields)
       reason.empty? ? [data, nil] : [nil, reason.join('; ')]
     end
