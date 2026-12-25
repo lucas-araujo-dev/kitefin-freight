@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: kitefin
+      POSTGRES_DB: kitefin
+      # shortcut: no password, port bound to localhost only; revisit if the database leaves this machine.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - '127.0.0.1:5433:5432'
+    healthcheck:
+      # TCP check: the temporary server used during initdb only listens on the socket.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'kitefin']
+      interval: 1s
+      retries: 30
