@@ -84,9 +84,14 @@ RSpec.describe Kitefin::Processor, 'CRM' do
     expect(ingest(crm(1, event_id: 'same'))).to eq(:applied)
   end
 
+  it 'quarantines a renamed field instead of dropping its value' do
+    expect(ingest(crm(phone: '555'))).to eq(:quarantined)
+    expect(db[:quarantine].get(:reason)).to eq('unknown fields: 1')
+  end
+
   { 'a missing name' => { name: nil }, 'a numeric address' => { address: 5 } }.each do |name, broken|
     it "refuses #{name} without writing" do
-      expect { ingest(crm(**broken)) }.to raise_error(described_class::InvalidDelivery)
+      expect(ingest(crm(**broken))).to eq(:quarantined)
       expect(db[:processed_events].count).to eq(0)
     end
   end

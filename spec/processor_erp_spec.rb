@@ -112,10 +112,8 @@ RSpec.describe Kitefin::Processor do
     it "refuses #{name} without writing or echoing the payload" do
       raw_id = deliver(broken.is_a?(Hash) ? event(**broken) : broken)
 
-      expect { process(raw_id) }.to raise_error(described_class::InvalidDelivery) { |error|
-        expect(error.message).not_to include('secret-name')
-        expect(error.cause).to be_nil
-      }
+      expect(process(raw_id)).to eq(:quarantined)
+      expect(log.string).not_to include('secret-name')
       expect(shipments).to eq([])
       expect(db[:processed_events].count).to eq(0)
     end
@@ -124,7 +122,7 @@ RSpec.describe Kitefin::Processor do
   it 'refuses a source it does not handle' do
     raw_id = deliver(event, source: 'crm')
 
-    expect { process(raw_id) }.to raise_error(described_class::InvalidDelivery)
+    expect(process(raw_id)).to eq(:quarantined)
     expect(shipments).to eq([])
   end
 end

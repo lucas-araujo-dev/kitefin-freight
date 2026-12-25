@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
 require 'date'
-require 'json'
+require 'kitefin/schema'
 require 'kitefin/shipment_key'
 
 module Kitefin
   module Sources
     # ERP event: a JSON object with event_id, version, shipment_key and a full
     # snapshot of the ERP-owned fields: status, shipped_on, delivered_on, amount.
+    # deleted (true or false, optional) or status 'cancelled' marks a soft delete.
     module ERP
       Event = Struct.new(:event_id, :version, :shipment_key, :attributes)
 
@@ -26,26 +27,26 @@ module Kitefin
         'version' => ->(value) { value.is_a?(Integer) && value.between?(0, (2**63) - 1) },
         'shipment_key' => ->(value) { TEXT.call(value) && !ShipmentKey.normalize(value).empty? },
         'status' => TEXT,
+        'deleted' => ->(value) { [nil, true, false].include?(value) },
         'shipped_on' => DATE,
         'delivered_on' => DATE,
         'amount' => ->(value) { value.nil? || (value.is_a?(String) && value.match?(/\A-?\d{1,15}(\.\d{1,6})?\z/)) }
       }.freeze
 
-      # Returns the Event, or nil when the payload does not follow the format.
+      # Returns [event, nil], or [nil, reason] when the payload does not follow the format.
       def self.parse(payload)
-        data = decode(payload)
-        return unless data.is_a?(Hash) && FIELDS.all? { |name, valid| valid.call(data[name]) }
+        data, reason = Schema.read(payload, FIELDS)
+        return [nil, reason] if reason
 
-        Event.new(data['event_id'], data['version'], ShipmentKey.normalize(data['shipment_key']),
-                  data.slice('status', 'shipped_on', 'delivered_on', 'amount').transform_keys(&:to_sym))
+        key = ShipmentKey.normalize(data['shipment_key'])
+        [Event.new(data['event_id'], data['version'], key, attributes(data)), nil]
       end
 
-      def self.decode(payload)
-        text = String.new(payload, encoding: Encoding::UTF_8)
-        JSON.parse(text) if text.valid_encoding?
-      rescue JSON::ParserError
-        nil # The parser message quotes the payload, which may hold personal data.
+      def self.attributes(data)
+        fields = data.slice('status', 'shipped_on', 'delivered_on', 'amount').transform_keys(&:to_sym)
+        fields.merge(deleted: data['deleted'] == true || data['status'] == 'cancelled')
       end
+      private_class_method :attributes
     end
   end
 end

@@ -61,4 +61,17 @@ RSpec.describe Kitefin::Processor, 'CRM, adversarial' do
     expect { process(shipment) }.to raise_error(Sequel::CheckConstraintViolation)
     expect([db[:shipments].count, db[:pending_records].where(resolved_at: nil).count]).to eq([0, 1])
   end
+  it 'A-5 turns a replayed CRM record into a pending one, then applies it' do
+    raw_id = deliver('crm', nickname: 'x')
+    expect(process(raw_id)).to eq(:quarantined)
+    allow(Kitefin::Sources::CRM).to receive(:parse).and_wrap_original do |parse, payload|
+      parse.call(payload.sub(',"nickname":"x"', ''))
+    end
+
+    expect(Kitefin::Quarantine.replay(db: db, logger: Logger.new(log))).to eq(pending: 1)
+    expect(process(deliver('erp'))).to eq(:applied)
+    expect(db[:customers].count).to eq(1)
+    expect(log.string).not_to include('secret-name')
+  end
+
 end
