@@ -3,6 +3,7 @@ GEM
   specs:
     ast (2.4.3)
     bigdecimal (4.1.4)
+    csv (3.2.8)
     diff-lcs (1.6.2)
     json (3.3.2)
     language_server-protocol (3.17.0.6)
@@ -73,12 +74,12 @@ PLATFORMS
   arm-linux-gnu
   arm-linux-musl
   arm64-darwin
-  ruby
   x86_64-darwin
   x86_64-linux-gnu
   x86_64-linux-musl
 
 DEPENDENCIES
+  csv
   pg
   rspec
   rubocop

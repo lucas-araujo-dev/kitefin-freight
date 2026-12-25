@@ -46,7 +46,7 @@ RSpec.describe Kitefin::Processor, 'CRM, adversarial' do
   it 'A-3 keeps personal data out of the log, on success and failure' do
     process(deliver('crm'))
     process(deliver('erp'))
-    db.drop_table(:customers)
+    db.drop_table(:customers, cascade: true)
 
     expect { process(deliver('crm', event_id: 'x-2', version: 2)) }.to raise_error(Sequel::DatabaseError)
     expect(log.string).to include('process failed')
