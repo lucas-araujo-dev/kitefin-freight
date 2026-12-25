@@ -63,7 +63,7 @@ RSpec.describe Kitefin::Processor, 'soft delete' do
   end
 
   it 'refuses a deletion mark that is not a boolean' do
-    expect { ingest(1, deleted: 'false') }.to raise_error(described_class::InvalidDelivery)
+    expect(ingest(1, deleted: 'false')).to eq(:quarantined)
     expect(shipment).to be_nil
   end
 end

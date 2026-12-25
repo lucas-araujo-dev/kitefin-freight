@@ -22,7 +22,7 @@ RSpec.describe Kitefin::Processor, 'soft delete, adversarial' do
 
   it 'A-1 refuses truthy values that are not booleans' do
     [0, 1, 'true', '', [], {}].each_with_index do |mark, n|
-      expect { process(deliver(n, deleted: mark)) }.to raise_error(described_class::InvalidDelivery)
+      expect(process(deliver(n, deleted: mark))).to eq(:quarantined)
     end
     expect(db[:shipments].count).to eq(0)
   end

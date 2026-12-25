@@ -27,7 +27,7 @@ RSpec.describe Kitefin::Processor, 'adversarial' do
   end
 
   def refused(payload)
-    expect { process(deliver(payload)) }.to raise_error(described_class::InvalidDelivery)
+    expect(process(deliver(payload))).to eq(:quarantined)
     expect(db[:processed_events].count).to eq(0)
   end
 
