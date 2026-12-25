@@ -6,7 +6,7 @@ owner: —
 created: 2026-12-25
 updated: 2026-12-25
 tracker_item: milestone-1
-cards: []
+cards: ["#1", "#2", "#3", "#4", "#5", "#6", "#7", "#8", "#9", "#10", "#11", "#12", "#13", "#14", "#15", "#16", "#17"]
 ---
 
 # Reliable shipment state (Kitefin Freight, Case 1)
@@ -221,3 +221,19 @@ data, and generates the deterministic expected state together with that data. A 
 | 2026-12-25 | The simulator generates the deterministic expected state with the data (OQ-1) | stakeholder | follow-up |
 | 2026-12-25 | Review items are listed, approved and rejected through a command line (OQ-2) | stakeholder | follow-up |
 | 2026-12-25 | Review rate only measured for now; zero false links is the hard limit (OQ-3) | stakeholder | follow-up |
+
+## 12. Card coverage
+
+| Requirement | Cards |
+| :--- | :--- |
+| RF-1 | #2, #8 |
+| RF-2, RF-3 | #3 |
+| RF-4 | #4 |
+| RF-5 | #6 |
+| RF-6 | #7 |
+| RF-7 | #3, #6 |
+| RF-8 | #5 |
+| RF-9 | #9, #10 |
+| RF-10 | #11, #12 |
+| RF-11 | #13, #14 |
+| RF-12 | #1, #15, #16, #17 |
