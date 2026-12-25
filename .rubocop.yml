@@ -1,0 +1,11 @@
+AllCops:
+  TargetRubyVersion: 3.3
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - 'vendor/**/*'
+
+# RSpec groups are long blocks by design.
+Metrics/BlockLength:
+  Exclude:
+    - 'spec/**/*'

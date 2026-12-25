@@ -1,5 +1,5 @@
 ---
-source: planned by the team at setup; no CI or Gemfile yet
+source: measured on the scaffold (card #1); no CI yet
 setup: 'bundle install'
 format: ''
 lint: 'bundle exec rubocop'
@@ -9,24 +9,22 @@ test_focused: 'bundle exec rspec {path}'
 integration: ''
 build: ''
 security: ''
-services: ''
+services: 'docker compose up -d --wait'
 order: [format, lint, typecheck, test, integration, build]
 baseline:
   measured_at: 2026-12-25
-  status: partial
-  durations_s: {}
+  status: green
+  durations_s: {lint: 3, test: 1}
 ---
 
 # Validation
 
 ## Notes
 
-- Baseline **not measured**: the repository has no code, `Gemfile` or specs. `partial` here does
-  not mean something is broken.
-- The first card must add `Gemfile`, RSpec and RuboCop, then re-measure the baseline.
-- TODO confirm: commands against the real project.
+- Run `services` before `test`: the specs need the PostgreSQL from `compose.yaml`, on
+  `127.0.0.1:5433`. `DATABASE_URL` overrides the address.
+- `make setup` installs gems, starts PostgreSQL and applies the migrations.
 - `format`, `typecheck`, `integration`, `build` and `security` do not exist yet.
-- `services` is empty until a PostgreSQL setup (for example a Compose file) is committed.
 
 ## Known flaky tests
 
